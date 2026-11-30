@@ -134,12 +134,8 @@ unsigned char* restoreSequence(unsigned char* data, size_t size, const int level
   if (make_copy)
   {
     copy = (unsigned char*)malloc(size);
-
     if (!copy)
-    {
-      //perror("Out of memory.");
       return NULL;
-    }
 
     memcpy(copy, data, size);
   }
@@ -488,7 +484,6 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
 
   if (!copy)
   {
-    //perror("Out of memory.");
     free(block_values);
     return false;
   }
@@ -537,7 +532,6 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
 
   if (!block_buff)
   {
-    //perror("Out of memory.");
     free(block_values);
     return false;
   }
@@ -622,12 +616,8 @@ bool restoreCrossBytes(std::vector<std::pair<int, signed char*> >& output_buffer
   assert(input_in_bytes == block_size);
 
   uint8_t* data_buffer = (uint8_t*)malloc(block_size * unit_size);
-
-  if (NULL == data_buffer)
-  {
-    //perror("Out of memory.");
+  if (!data_buffer)
     return false;
-  }
 
   size_t offset = 0;
 
@@ -676,12 +666,8 @@ bool restoreByteOrder(std::vector<std::pair<int, signed char*> >& output_buffers
   const size_t block_size = cols * rows;
 
   uint8_t* data_buffer = (uint8_t*)malloc(block_size * unit_size);
-
-  if (NULL == data_buffer)
-  {
-    //perror("Out of memory.");
+  if (!data_buffer)
     return false;
-  }
 
   size_t offset = 0;
 
@@ -807,7 +793,10 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
     compressed = NULL;
 
     if (extracted_size == 0 || extracted_size != expected_size)
+    {
+      free(uncompressed);
       return false;
+    }
 
     int byte_delta = best_level;
 
