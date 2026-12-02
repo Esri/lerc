@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased][unreleased]
 
+* Changed "char" to "signed char" to prevent a possible problem with special embedded C/C++ compilers that could interpret "char" as "unsigned char".
+
+* Some more security and covarity fixes.
+
 ## [4.3.0](https://github.com/Esri/lerc/releases/tag/v4.3.0) - 2026-10-30
 
 * Added more security fixes. Most of them found by AI. Added or fixed byte counting for the decoder to prevent a possible buffer overrun.
