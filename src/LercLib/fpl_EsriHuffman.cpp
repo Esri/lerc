@@ -35,17 +35,13 @@ USING_NAMESPACE_LERC
 
 bool decodePackBits(const unsigned char* ptr, const size_t size, size_t expected, unsigned char** output)
 {
-  unsigned char* out = nullptr;
+  if (*output == nullptr)
+    *output = (unsigned char*)malloc(expected);  // max possible
 
   if (*output == nullptr)
-  {
-    *output =(unsigned char*)malloc(expected);  // max possible
-  }
-  if (*output == nullptr)
-      return false;
+    return false;
 
-  out = *output;
-
+  unsigned char* out = *output;
   size_t curr = 0;
 
   for (size_t i = 0; i < size; )
@@ -79,16 +75,13 @@ bool decodePackBits(const unsigned char* ptr, const size_t size, size_t expected
 
 long encodePackBits (const unsigned char *ptr, const size_t size, unsigned char **output)
 {
-    unsigned char *out = nullptr;
+  if (*output == nullptr)
+    *output = (unsigned char*)malloc(size * 2 + 1);  // max possible
 
-    if (*output == nullptr)
-    {
-        *output = (unsigned char *)malloc (size * 2 + 1); // max possible
-    }
-    if (*output == nullptr)
-        return -1;
+  if (*output == nullptr)
+    return -1;
 
-    out = *output;
+  unsigned char* out = *output;
 
     int repeat_count = 0;
 
@@ -324,7 +317,6 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
         // byte 2 repeating value
         // bytes 3-6 repeat count (32-bit unsigned int).
         *ppByte = (unsigned char *)calloc (6, 1);
-
         if (*ppByte == nullptr)
             return MEMORY_ALLOC_FAIL;
 
@@ -361,7 +353,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
             unsigned char * originalPtr = *ppByte ;
             originalPtr[0] = HUFFMAN_PACKBITS;
 
-            unsigned char *packed = originalPtr + 1; //NULL;
+            unsigned char *packed = originalPtr + 1;
             encodePackBits ((unsigned char *)input, input_len, &packed);
 
             return rle_len + 1;
