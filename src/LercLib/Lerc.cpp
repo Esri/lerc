@@ -171,6 +171,7 @@ ErrCode Lerc::GetLercInfo(const Byte* pLercBlob, unsigned int numBytesBlob, stru
 
       lercInfo.blobSize += hdInfo.blobSize;
       lercInfo.nBands++;
+      lercInfo.numValidPixel = max(lercInfo.numValidPixel, hdInfo.numValidPixel);  // max numValidPixels per band
     }
 
     lercInfo.nMasks = nMasks > 1 ? lercInfo.nBands : nMasks;
@@ -249,7 +250,7 @@ ErrCode Lerc::GetLercInfo(const Byte* pLercBlob, unsigned int numBytesBlob, stru
           }
       }
 
-      lercInfo.numValidPixel = numValidPixels;
+      lercInfo.numValidPixel = max(lercInfo.numValidPixel, numValidPixels);  // max numValidPixels per band
       lercInfo.zMin = std::min(lercInfo.zMin, (double)zMin);
       lercInfo.zMax = std::max(lercInfo.zMax, (double)zMax);
       lercInfo.nMasks = numValidPixels < width * height ? 1 : 0;

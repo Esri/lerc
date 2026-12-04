@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased][unreleased]
 
+* Fixed a bug in the C API function get_BlobInfo(). InfoArray[6] returns nValidPixels. Before the fix it returned the number of valid pixels of the first band or band 0. After the fix it returns the maximum number of valid pixels per band computed over all bands. If you have Lerc blobs that contain more than one band and you have different numbers of valid pixels between different bands then nValidPixels returned by get_BlobInfo() can change for you with this release.
+
 * Changed "char" to "signed char" to prevent a possible problem with special embedded C/C++ compilers that could interpret "char" as "unsigned char".
 
 * Some more security and covarity fixes.
