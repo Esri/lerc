@@ -440,6 +440,10 @@ function swapDepthValuesOrder(
   return swap;
 }
 
+function getInputBytes(input: ArrayBuffer | Uint8Array, inputOffset: number): Uint8Array {
+  return ArrayBuffer.isView(input) ? input.subarray(inputOffset) : new Uint8Array(input, inputOffset);
+}
+
 /**
  * Decoding a LERC1/LERC2 byte stream and return an object containing the pixel data.
  *
@@ -463,8 +467,7 @@ function swapDepthValuesOrder(
  **/
 export function decode(input: ArrayBuffer | Uint8Array, options: DecodeOptions = {}): LercData {
   // get blob info
-  const inputOffset = options.inputOffset ?? 0;
-  const blob = input instanceof Uint8Array ? input.subarray(inputOffset) : new Uint8Array(input, inputOffset);
+  const blob = getInputBytes(input, options.inputOffset ?? 0);
   const blobInfo = lercLib.getBlobInfo(blob);
 
   // decode
@@ -576,8 +579,7 @@ export function decode(input: ArrayBuffer | Uint8Array, options: DecodeOptions =
  * @property {array} statistics [statistics_band1, statistics_band2, …] Each element is a statistics object representing min and max values
  **/
 export function getBlobInfo(input: ArrayBuffer | Uint8Array, options: { inputOffset?: number } = {}): LercHeaderInfo {
-  const inputOffset = options.inputOffset ?? 0;
-  const blob = input instanceof Uint8Array ? input.subarray(inputOffset) : new Uint8Array(input, inputOffset);
+  const blob = getInputBytes(input, options.inputOffset ?? 0);
   return lercLib.getBlobInfo(blob);
 }
 
