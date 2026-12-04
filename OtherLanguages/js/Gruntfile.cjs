@@ -64,7 +64,7 @@ module.exports = function (grunt) {
           process: (content, srcpath) => {
             // workaround webpack dynamic import issue to remove the need of custom resolve fallback config for "module"
             if (srcpath.includes(`${distFolder}/LercDecode.es.js`)) {
-              return content.replace('await import("module")', 'await import(/*webpackIgnore:true*/"module")');
+              return content.replace('import("node:module")', 'import(/*webpackIgnore:true*/"node:module")');
             }
             // fix umd document.currentScript issue. this may also be fixed by import meta handling in rollup.
             if (srcpath.includes(`${distFolder}/LercDecode.js`)) {

@@ -9,9 +9,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 * Fixed band mask extraction for n-band n-depth blobs
 * Addressed potential memory leak in case of wasm exception.
 * Fixed optional masked pixel noDataValue replacement for n-depth images and prevented potential overflow.
+* Updated wasm to 4.3.1
 
 ## [4.3.0]
-* Updated wasm to v4.3
+* Updated wasm to v4.3.0
 
 ## [4.2.0]
 * Updated to support lerc blobs produced by v4.2 encoder
