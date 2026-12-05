@@ -129,13 +129,13 @@ unsigned char* restoreSequence(unsigned char* data, size_t size, const int level
 {
   assert(size > 0);
 
-  unsigned char* copy = NULL;
+  unsigned char* copy = nullptr;
 
   if (make_copy)
   {
     copy = (unsigned char*)malloc(size);
     if (!copy)
-      return NULL;
+      return nullptr;
 
     memcpy(copy, data, size);
   }
@@ -193,7 +193,7 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
         ptr += unit_size;
       }
 
-      size_t plane_encoded = fpl_Compression::compress_buffer((const signed char*)plane_buffer, length, NULL, true);
+      size_t plane_encoded = fpl_Compression::compress_buffer((const signed char*)plane_buffer, length, nullptr, true);
 
       // test with delta 1:
 
@@ -203,7 +203,7 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
 
         setDerivativePrime((unsigned char*)plane_buffer, length);
 
-        size_t plane_encoded2 = fpl_Compression::compress_buffer((const signed char*)plane_buffer, length, NULL, true);
+        size_t plane_encoded2 = fpl_Compression::compress_buffer((const signed char*)plane_buffer, length, nullptr, true);
 
         ret += (std::min)(plane_encoded, plane_encoded2);
       }
@@ -290,7 +290,7 @@ int getBestLevel2(const unsigned char* ptr, size_t size, const int max_delta_ord
       size_t start = snippets[i].first;
       int len = snippets[i].second;
 
-      comp += fpl_Compression::compress_buffer((const signed char*)copy + start, len, NULL, true);
+      comp += fpl_Compression::compress_buffer((const signed char*)copy + start, len, nullptr, true);
     }
 
     if (comp < best_comp || l == 0)
@@ -333,7 +333,7 @@ void LosslessFPCompression::selectInitialLinearOrCrossDelta(const UnitType unit_
 
   size_t local_stats[3] = { 0 };
 
-  if (stats == NULL)
+  if (stats == nullptr)
   {
     stats = local_stats;
   }
@@ -562,7 +562,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
 
     setDerivative(block_buff, block_size, bestLevel);
 
-    signed char* compressed = NULL;
+    signed char* compressed = nullptr;
 
     size_t ret = fpl_Compression::compress_buffer((const signed char*)block_buff, block_size, &compressed);
 
@@ -786,11 +786,11 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
     ptr += compressed_size;
     nBytesRemainingInOut -= compressed_size;
 
-    signed char* uncompressed = NULL;
+    signed char* uncompressed = nullptr;
     size_t extracted_size = fpl_Compression::extract_buffer((const signed char *)compressed, compressed_size, expected_size, &uncompressed);
 
     free(compressed);
-    compressed = NULL;
+    compressed = nullptr;
 
     if (extracted_size == 0 || extracted_size != expected_size)
     {
@@ -811,7 +811,7 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
 
   const bool use_cross_delta = (predictor == PREDICTOR_ROWS_COLS);
 
-  uint8_t* output_block_data = NULL;
+  uint8_t* output_block_data = nullptr;
 
   bool ret = (predictor != PREDICTOR_UNKNOWN);
 
