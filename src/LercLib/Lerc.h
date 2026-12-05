@@ -268,7 +268,7 @@ NAMESPACE_LERC_START
     static bool GetTypeRange(const T, std::pair<double, double>& range);
 
     template<class T>
-    inline static bool IsInt(T z) { return(z == (T)floor((double)z + 0.5)); };
+    inline static bool IsInt(T z) { return(z == static_cast<T>(floor(static_cast<double>(z) + 0.5))); };
 
     template<class T>
     static ErrCode FilterNoData(std::vector<T>& dataBuffer, std::vector<Byte>& maskBuffer, int nDepth, int nCols, int nRows,

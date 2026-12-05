@@ -63,7 +63,7 @@ bool BitMask::SetSize(int nCols, int nRows) noexcept
   {
     Clear();
 
-    uint64_t nPix = (uint64_t)nCols * nRows;
+    uint64_t nPix = static_cast<uint64_t>(nCols) * nRows;
     uint64_t nBytes = (nPix + 7) >> 3;
     m_pBits = new(std::nothrow) Byte[nBytes];
     if (!m_pBits)
@@ -93,8 +93,8 @@ int64_t BitMask::CountValidBits() const
   }
 
   // subtract undefined bits potentially contained in the last byte
-  int64_t sizeX8 = (int64_t)(Size() * 8);
-  for (int64_t k = (int64_t)m_nCols * m_nRows; k < sizeX8; k++)
+  int64_t sizeX8 = static_cast<int64_t>(Size() * 8);
+  for (int64_t k = static_cast<int64_t>(m_nCols) * m_nRows; k < sizeX8; k++)
     if (IsValid(k))
       sum--;
 

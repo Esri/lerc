@@ -58,15 +58,15 @@ struct TestBlock
 
 static void generateListOfTestBlocks(const int width, const int height, std::vector <TestBlock>& blocks)
 {
-  size_t size = (size_t)width * height;
+  size_t size = static_cast<size_t>(width) * height;
 
   assert(size > 0);
 
   const int block_target_size = 8 * 1024;
 
-  double t = (round)((double)size / block_target_size);
+  double t = (round)(static_cast<double>(size) / block_target_size);
 
-  int count = (int)round(sqrt(t + 1));   // Always at least 1. We want count to grow but not linearly as size grows.
+  int count = static_cast<int>(round(sqrt(t + 1)));   // Always at least 1. We want count to grow but not linearly as size grows.
                                          // A more conservative scheme would be to use log not sqrt.
 
   // when block size is too wide (>100K) we may need to consider taking a "narrower part"
@@ -77,7 +77,7 @@ static void generateListOfTestBlocks(const int width, const int height, std::vec
 
   while ((count * block_height > height) && (count > 1)) count--;
 
-  float top_margin = (float)((height - count * block_height) / (2.0 * count));
+  float top_margin = static_cast<float>((height - count * block_height) / (2.0 * count));
 
   float delta = 2.0f * top_margin + block_height;
 
@@ -85,7 +85,7 @@ static void generateListOfTestBlocks(const int width, const int height, std::vec
   {
     TestBlock tb;
 
-    tb.top = (long)(top_margin + delta * i);
+    tb.top = static_cast<long>(top_margin + delta * i);
     tb.height = block_height;
     if (tb.top < 0) tb.top = 0;
     if (tb.top + tb.height > height) tb.height = height - tb.top;
@@ -97,7 +97,7 @@ static void generateListOfTestBlocks(const int width, const int height, std::vec
 
 static void setDerivativePrime(unsigned char* data, size_t size)
 {
-  int off = (int)size - 1;
+  int off = static_cast<int>(size) - 1;
 
   off = PRIME_MULT * (off / PRIME_MULT);
 
@@ -117,7 +117,7 @@ static void setDerivative(unsigned char* data, size_t size, const int level)
   for (int l = 1; l <= level; l++)
   {
     unsigned char* ptr = data + size - 1;
-    for (int i = (int)size - 1; i >= l; i--)
+    for (int i = static_cast<int>(size) - 1; i >= l; i--)
     {
       *ptr -= *(ptr - 1);
       ptr--;
@@ -133,7 +133,7 @@ unsigned char* restoreSequence(unsigned char* data, size_t size, const int level
 
   if (make_copy)
   {
-    copy = (unsigned char*)malloc(size);
+    copy = static_cast<unsigned char*>(malloc(size));
     if (!copy)
       return nullptr;
 
@@ -149,7 +149,7 @@ unsigned char* restoreSequence(unsigned char* data, size_t size, const int level
   {
     unsigned char* ptr = copy + l;
 
-    for (int i = l; i < (int)size; i++)
+    for (int i = l; i < static_cast<int>(size); i++)
     {
       *ptr += *(ptr - 1);
       ptr++;
@@ -163,7 +163,7 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
 {
   size_t ret = 0;
 
-  const uint8_t* data = (const uint8_t*)_data;
+  const uint8_t* data = static_cast<const uint8_t*>(_data);
 
   const size_t unit_size = UnitTypes::size(unit_type);
 
@@ -176,13 +176,13 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
 
    // input_len += length * unit_size; //sizeof(uint32_t);
 
-    signed char* plane_buffer = (signed char*)malloc(length);
+    signed char* plane_buffer = static_cast<signed char*>(malloc(length));
 
     assert(plane_buffer);
 
-    for (int byte = 0; byte < (int)unit_size; byte++)
+    for (int byte = 0; byte < static_cast<int>(unit_size); byte++)
     {
-      signed char* ptr = (signed char*)(data + start);
+      const signed char* ptr = reinterpret_cast<const signed char*>(data + start);
 
       ptr += byte;
 
@@ -193,7 +193,7 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
         ptr += unit_size;
       }
 
-      size_t plane_encoded = fpl_Compression::compress_buffer((const signed char*)plane_buffer, length, nullptr, true);
+      size_t plane_encoded = fpl_Compression::compress_buffer(plane_buffer, length, nullptr, true);
 
       // test with delta 1:
 
@@ -201,9 +201,9 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
       {
         //  setDerivative ((unsigned char *)plane_buffer, length, 1);
 
-        setDerivativePrime((unsigned char*)plane_buffer, length);
+        setDerivativePrime(reinterpret_cast<unsigned char*>(plane_buffer), length);
 
-        size_t plane_encoded2 = fpl_Compression::compress_buffer((const signed char*)plane_buffer, length, nullptr, true);
+        size_t plane_encoded2 = fpl_Compression::compress_buffer(plane_buffer, length, nullptr, true);
 
         ret += (std::min)(plane_encoded, plane_encoded2);
       }
@@ -229,26 +229,26 @@ int getBestLevel2(const unsigned char* ptr, size_t size, const int max_delta_ord
 
   const unsigned int targetSampleSize = 1024 * 8;
 
-  double t = round((double)size / targetSampleSize);
+  double t = round(static_cast<double>(size) / targetSampleSize);
 
-  int count = (int)round(sqrt(t + 1));   // Always at least 1. We want count to grow but not linearly as size grows.
+  int count = static_cast<int>(round(sqrt(t + 1)));   // Always at least 1. We want count to grow but not linearly as size grows.
                                       // A more conservative scheme would be to use log not sqrt.
 
   while (count * targetSampleSize > size && (count > 0)) count--;
 
-  float top_margin = (float)(((int)size - count * targetSampleSize) / (2.0 * count));
+  float top_margin = static_cast<float>((static_cast<int>(size) - count * targetSampleSize) / (2.0 * count));
 
   float delta = 2.0f * top_margin + targetSampleSize;
 
   for (int i = 0; i < count; i++)
   {
-    long start = (long)(top_margin + delta * i);
+    long start = static_cast<long>(top_margin + delta * i);
     int len = targetSampleSize;
 
     if (start < 0)
       start = 0;
-    if (start + len > (int)size)
-      len = (int)size - start;
+    if (start + len > static_cast<int>(size))
+      len = static_cast<int>(size) - start;
 
     assert(len > 0);
 
@@ -256,7 +256,7 @@ int getBestLevel2(const unsigned char* ptr, size_t size, const int max_delta_ord
       snippets.push_back(std::make_pair(start, len));
   }
 
-  unsigned char* copy = (unsigned char*)malloc(size);
+  unsigned char* copy = static_cast<unsigned char*>(malloc(size));
 
   if (!copy)
     return 0; // return 0 as fall-back "default" delta.
@@ -276,7 +276,7 @@ int getBestLevel2(const unsigned char* ptr, size_t size, const int max_delta_ord
         size_t start = snippets[s].first;
         int len = snippets[s].second;
 
-        for (int i = (int)start + len - 1; i >= (int)start + l; i--)
+        for (int i = static_cast<int>(start) + len - 1; i >= static_cast<int>(start) + l; i--)
         {
           copy[i] -= copy[i - 1];
         }
@@ -290,7 +290,7 @@ int getBestLevel2(const unsigned char* ptr, size_t size, const int max_delta_ord
       size_t start = snippets[i].first;
       int len = snippets[i].second;
 
-      comp += fpl_Compression::compress_buffer((const signed char*)copy + start, len, nullptr, true);
+      comp += fpl_Compression::compress_buffer(reinterpret_cast<const signed char*>(copy) + start, len, nullptr, true);
     }
 
     if (comp < best_comp || l == 0)
@@ -460,17 +460,17 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
                                     // I observed values greater than 3 only with double data.
                                     // see getMaxByteDelta() call below.
 
-  size_t size = (size_t)iCols * iRows;
+  size_t size = static_cast<size_t>(iCols) * iRows;
 
   size_t unit_size = UnitTypes::size(unit_type);
   size_t block_size = size;
 
-  uint8_t* block_values = (uint8_t*)malloc(block_size * unit_size);
+  uint8_t* block_values = static_cast<uint8_t*>(malloc(block_size * unit_size));
 
   memcpy(block_values, pInput, block_size * unit_size);
 
   if (unit_type == UNIT_TYPE_FLOAT)
-    UnitTypes::doFloatTransform((uint32_t*)block_values, size);
+    UnitTypes::doFloatTransform(reinterpret_cast<uint32_t*>(block_values), size);
 
   size_t stats1[3] = { 0 };
 
@@ -480,7 +480,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
   bool dummy_cross = false;
   bool test_first_byte_delta = true;
 
-  uint8_t* copy = (uint8_t*)malloc(block_size * unit_size);
+  uint8_t* copy = static_cast<uint8_t*>(malloc(block_size * unit_size));
 
   if (!copy)
   {
@@ -528,7 +528,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
   if (max_byte_delta >= 0 && max_byte_delta < max_delta)
     max_delta = max_byte_delta;
 
-  unsigned char* block_buff = (unsigned char*)malloc(block_size); // size is the same for all byte planes
+  unsigned char* block_buff = static_cast<unsigned char*>(malloc(block_size)); // size is the same for all byte planes
 
   if (!block_buff)
   {
@@ -539,7 +539,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
   if (!m_data_slice)
     m_data_slice = new compressedDataSlice();
 
-  for (int byte = 0; byte < (int)unit_size; byte++)
+  for (int byte = 0; byte < static_cast<int>(unit_size); byte++)
   {
     size_t block_index = 0;
 
@@ -547,7 +547,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
 
     block_index = byte;
 
-    size_t len = (size_t)h * w;
+    size_t len = static_cast<size_t>(h) * w;
 
     while (block_shift < len)
     {
@@ -564,7 +564,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
 
     signed char* compressed = nullptr;
 
-    size_t ret = fpl_Compression::compress_buffer((const signed char*)block_buff, block_size, &compressed);
+    size_t ret = fpl_Compression::compress_buffer(reinterpret_cast<const signed char*>(block_buff), block_size, &compressed);
 
     if (ret > UINT32_MAX) // cannot store compressed size in 32 bits. should not happen.
     {
@@ -582,9 +582,9 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
     {
       outBlockBuffer* ob = new outBlockBuffer;
       ob->compressed = compressed;
-      ob->compressed_size = (uint32_t)ret;
-      ob->byte_index = (unsigned char)byte;
-      ob->best_level = (unsigned char)bestLevel;
+      ob->compressed_size = static_cast<uint32_t>(ret);
+      ob->byte_index = static_cast<unsigned char>(byte);
+      ob->best_level = static_cast<unsigned char>(bestLevel);
 
       m_data_slice->m_buffers.push_back(ob);
     }
@@ -615,7 +615,7 @@ bool restoreCrossBytes(std::vector<std::pair<int, signed char*> >& output_buffer
 
   assert(input_in_bytes == block_size);
 
-  uint8_t* data_buffer = (uint8_t*)malloc(block_size * unit_size);
+  uint8_t* data_buffer = static_cast<uint8_t*>(malloc(block_size * unit_size));
   if (!data_buffer)
     return false;
 
@@ -636,7 +636,7 @@ bool restoreCrossBytes(std::vector<std::pair<int, signed char*> >& output_buffer
 
   if (unit_type == UNIT_TYPE_FLOAT)
   {
-    UnitTypes::undoFloatTransform((uint32_t*)data_buffer, block_size);
+    UnitTypes::undoFloatTransform(reinterpret_cast<uint32_t*>(data_buffer), block_size);
   }
 
   if (output_block)
@@ -665,7 +665,7 @@ bool restoreByteOrder(std::vector<std::pair<int, signed char*> >& output_buffers
 
   const size_t block_size = cols * rows;
 
-  uint8_t* data_buffer = (uint8_t*)malloc(block_size * unit_size);
+  uint8_t* data_buffer = static_cast<uint8_t*>(malloc(block_size * unit_size));
   if (!data_buffer)
     return false;
 
@@ -686,7 +686,7 @@ bool restoreByteOrder(std::vector<std::pair<int, signed char*> >& output_buffers
 
   if (unit_type == UNIT_TYPE_FLOAT)
   {
-    UnitTypes::undoFloatTransform((uint32_t*)data_buffer, block_size);
+    UnitTypes::undoFloatTransform(reinterpret_cast<uint32_t*>(data_buffer), block_size);
   }
 
   if (output_block)
@@ -715,7 +715,7 @@ bool LosslessFPCompression::DecodeHuffmanFlt(const unsigned char** ppByte, size_
   }
   else
   {
-    if ((size_t)iWidth * iHeight >= (size_t)INT_MAX)
+    if (static_cast<size_t>(iWidth) * iHeight >= static_cast<size_t>(INT_MAX))
       return false;
 
     return DecodeHuffmanFltSlice(ppByte, nBytesRemainingInOut, pData, bIsDouble, iDepth, iWidth * iHeight);
@@ -728,13 +728,13 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
   if (!ppByte || !*ppByte || nBytesRemainingInOut < 1 || !pData || iWidth <= 0 || iHeight <= 0)
     return false;
 
-  unsigned char* ptr = (unsigned char *)(*ppByte);
+  const unsigned char* ptr = *ppByte;
 
   UnitType unit_type = bIsDouble ? UNIT_TYPE_DOUBLE : UNIT_TYPE_FLOAT;
 
   size_t bytes = UnitTypes::size(unit_type);
 
-  size_t expected_size = ((size_t)iWidth * iHeight);
+  size_t expected_size = (static_cast<size_t>(iWidth) * iHeight);
 
   std::vector<std::pair<int, signed char*> >output_buffers;
   std::vector<bool> seen_byte_indices(bytes, false);
@@ -778,7 +778,7 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
     if (nBytesRemainingInOut < compressed_size)
       return false;
 
-    unsigned char* compressed = (unsigned char *)malloc(compressed_size);
+    unsigned char* compressed = static_cast<unsigned char*>(malloc(compressed_size));
     if (!compressed)
       return false;
 
@@ -787,7 +787,7 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
     nBytesRemainingInOut -= compressed_size;
 
     signed char* uncompressed = nullptr;
-    size_t extracted_size = fpl_Compression::extract_buffer((const signed char *)compressed, compressed_size, expected_size, &uncompressed);
+    size_t extracted_size = fpl_Compression::extract_buffer(reinterpret_cast<const signed char*>(compressed), compressed_size, expected_size, &uncompressed);
 
     free(compressed);
     compressed = nullptr;
@@ -800,9 +800,9 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
 
     int byte_delta = best_level;
 
-    unsigned char* restored = restoreSequence((unsigned char*)uncompressed, extracted_size, byte_delta, false);
+    unsigned char* restored = restoreSequence(reinterpret_cast<unsigned char*>(uncompressed), extracted_size, byte_delta, false);
 
-    output_buffers.push_back(std::make_pair(byte_index, (signed char*)restored));
+    output_buffers.push_back(std::make_pair(byte_index, reinterpret_cast<signed char*>(restored)));
   }
 
   *ppByte = ptr;

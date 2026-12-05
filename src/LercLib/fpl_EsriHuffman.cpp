@@ -36,7 +36,7 @@ USING_NAMESPACE_LERC
 bool decodePackBits(const unsigned char* ptr, const size_t size, size_t expected, unsigned char** output)
 {
   if (*output == nullptr)
-    *output = (unsigned char*)malloc(expected);  // max possible
+    *output = static_cast<unsigned char*>(malloc(expected));  // max possible
 
   if (*output == nullptr)
     return false;
@@ -76,7 +76,7 @@ bool decodePackBits(const unsigned char* ptr, const size_t size, size_t expected
 long encodePackBits (const unsigned char *ptr, const size_t size, unsigned char **output)
 {
   if (*output == nullptr)
-    *output = (unsigned char*)malloc(size * 2 + 1);  // max possible
+    *output = static_cast<unsigned char*>(malloc(size * 2 + 1));  // max possible
 
   if (*output == nullptr)
     return -1;
@@ -119,13 +119,13 @@ long encodePackBits (const unsigned char *ptr, const size_t size, unsigned char 
                 curr++;
             }
 
-            out[curr++] = (unsigned char)b;
+            out[curr++] = static_cast<unsigned char>(b);
 
             literal_count++;
 
             if (literal_count == 128)
             {
-                out[literal_len_pos] = (unsigned char)(literal_count - 1);
+                out[literal_len_pos] = static_cast<unsigned char>(literal_count - 1);
                 literal_count = 0;
                 literal_len_pos = -1;
             }
@@ -134,15 +134,15 @@ long encodePackBits (const unsigned char *ptr, const size_t size, unsigned char 
         {
             if (literal_count > 0)
             {
-                out[literal_len_pos] = (unsigned char)(literal_count - 1);
+                out[literal_len_pos] = static_cast<unsigned char>(literal_count - 1);
                 literal_len_pos = -1;
                 literal_count = 0;
             }
 
             if (repeat_count > 0)
             {
-                out[curr++] = (unsigned char)(127 + repeat_count);
-                out[curr++] = (unsigned char)b;
+                out[curr++] = static_cast<unsigned char>(127 + repeat_count);
+                out[curr++] = static_cast<unsigned char>(b);
             }
 
         }
@@ -284,14 +284,14 @@ int fpl_EsriHuffman::getCompressedSize (const signed char *input, size_t input_l
     int numBytes = 0;
     std::vector<std::pair<unsigned short, unsigned int> > m_huffmanCodes;
 
-    ComputeHuffmanCodes ((const unsigned char *)input, input_len, numBytes, m_huffmanCodes);
+    ComputeHuffmanCodes (reinterpret_cast<const unsigned char*>(input), input_len, numBytes, m_huffmanCodes);
 
     if (numBytes < 0) return 6;
 
     if (numBytes == 0) return 0;
 
-    if (numBytes > (int)input_len)
-        return (int)input_len + 1;
+    if (numBytes > static_cast<int>(input_len))
+        return static_cast<int>(input_len) + 1;
 
     return numBytes + 1;
 }
@@ -307,7 +307,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
     int numBytes = 0;
     std::vector<std::pair<unsigned short, unsigned int> > m_huffmanCodes;
 
-    ComputeHuffmanCodes((const unsigned char *)input, input_len, numBytes, m_huffmanCodes);
+    ComputeHuffmanCodes(reinterpret_cast<const unsigned char*>(input), input_len, numBytes, m_huffmanCodes);
 
     if (numBytes == -1)
     {
@@ -316,7 +316,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
         // byte 1 RLE flag
         // byte 2 repeating value
         // bytes 3-6 repeat count (32-bit unsigned int).
-        *ppByte = (unsigned char *)calloc (6, 1);
+        *ppByte = static_cast<unsigned char*>(calloc (6, 1));
         if (*ppByte == nullptr)
             return MEMORY_ALLOC_FAIL;
 
@@ -327,7 +327,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
 
         assert(input_len <= 0xffffffff);
 
-        uint32_t len = (uint32_t)input_len;
+        uint32_t len = static_cast<uint32_t>(input_len);
 
         memcpy(ptr + 2, &len, 4);
 
@@ -341,12 +341,12 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
 
     if (use_rle)
     {
-        long limit = (std::min)(numBytes, (int)input_len);
+        long limit = (std::min)(numBytes, static_cast<int>(input_len));
 
-        long rle_len = getPackBitsSize((unsigned char *)input, input_len, &limit);
-        if (rle_len > 0 && (rle_len < numBytes) && (rle_len < (long)input_len))
+        long rle_len = getPackBitsSize(reinterpret_cast<const unsigned char*>(input), input_len, &limit);
+        if (rle_len > 0 && (rle_len < numBytes) && (rle_len < static_cast<long>(input_len)))
         {
-            *ppByte = (unsigned char *)malloc(rle_len + 1);
+            *ppByte = static_cast<unsigned char*>(malloc(rle_len + 1));
             if (*ppByte == nullptr)
               return MEMORY_ALLOC_FAIL;
 
@@ -354,15 +354,15 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
             originalPtr[0] = HUFFMAN_PACKBITS;
 
             unsigned char *packed = originalPtr + 1;
-            encodePackBits ((unsigned char *)input, input_len, &packed);
+            encodePackBits (reinterpret_cast<const unsigned char*>(input), input_len, &packed);
 
             return rle_len + 1;
         }
     }
 
-    if (numBytes >= (int)input_len) // huffman will take more space than uncompressed. Don't encode.
+    if (numBytes >= static_cast<int>(input_len)) // huffman will take more space than uncompressed. Don't encode.
     {
-        *ppByte = (unsigned char *)malloc(input_len + 1);
+        *ppByte = static_cast<unsigned char*>(malloc(input_len + 1));
         if (*ppByte == nullptr)
           return MEMORY_ALLOC_FAIL;
 
@@ -370,10 +370,10 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
         originalPtr[0] = HUFFMAN_NO_ENCODING; // as is flag
         memcpy (originalPtr + 1, input, input_len);
 
-        return (int)input_len + 1;
+        return static_cast<int>(input_len) + 1;
     }
 
-    *ppByte = (unsigned char *)malloc(numBytes + 1);
+    *ppByte = static_cast<unsigned char*>(malloc(numBytes + 1));
 
     if (*ppByte == nullptr)
       return MEMORY_ALLOC_FAIL;
@@ -395,14 +395,14 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
 
     int bitPos = 0;
     int offset = 0;
-    const unsigned char *data = (const unsigned char *)input;
+    const unsigned char *data = reinterpret_cast<const unsigned char*>(input);
 
     for (size_t m = 0; m < input_len; m++)
     {
         unsigned char val = data[m];
 
         // bit stuff the huffman code for this val
-        int kBin = offset + (int)val;
+        int kBin = offset + static_cast<int>(val);
         int len = m_huffmanCodes[kBin].first;
         if (len <= 0)
         {
@@ -424,7 +424,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
     size_t numUInts = (bitPos > 0 ? 1 : 0) + 1;    // add one more as the decode LUT can read ahead
     *ppByte += numUInts * sizeof(unsigned int);
 
-    int ret = (int)(*ppByte - originalPtr);
+    int ret = static_cast<int>(*ppByte - originalPtr);
 
     *ppByte = originalPtr;
 
@@ -433,7 +433,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
 
 bool fpl_EsriHuffman::DecodeHuffman(const unsigned char* inBytes, const size_t inCount, size_t expected_output_size, unsigned char** output)
 {
-  const unsigned char* ppByte = (const unsigned char*)inBytes;
+  const unsigned char* ppByte = inBytes;
 
   if (!ppByte || inCount < 1)
     return false;
@@ -451,7 +451,7 @@ bool fpl_EsriHuffman::DecodeHuffman(const unsigned char* inBytes, const size_t i
     if (rle_size != expected_output_size)
       return false;
 
-    unsigned char* data = (unsigned char*)malloc(expected_output_size);
+    unsigned char* data = static_cast<unsigned char*>(malloc(expected_output_size));
     *output = data;
     if (!data)
       return false;
@@ -465,7 +465,7 @@ bool fpl_EsriHuffman::DecodeHuffman(const unsigned char* inBytes, const size_t i
     if (inCount < 1 + expected_output_size)
       return false;
 
-    unsigned char* data = (unsigned char*)malloc(expected_output_size);
+    unsigned char* data = static_cast<unsigned char*>(malloc(expected_output_size));
     *output = data;
     if (!data)
       return false;
@@ -497,7 +497,7 @@ bool fpl_EsriHuffman::DecodeHuffman(const unsigned char* inBytes, const size_t i
   if (!huffman.BuildTreeFromCodes(numBitsLUT))
     return false;
 
-  unsigned char* data = (unsigned char*)malloc(expected_output_size);
+  unsigned char* data = static_cast<unsigned char*>(malloc(expected_output_size));
   *output = data;
   if (!data)
     return false;
@@ -509,7 +509,7 @@ bool fpl_EsriHuffman::DecodeHuffman(const unsigned char* inBytes, const size_t i
     if (!huffman.DecodeOneValue(&ppByte, nBytesRemainingLoc, bitPos, numBitsLUT, val))
       return false;
 
-    data[m] = (unsigned char)val;
+    data[m] = static_cast<unsigned char>(val);
   }
 
   return true;
