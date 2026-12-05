@@ -81,10 +81,10 @@ inline bool BitStuffer2::EncodeUInt(Byte** ppByte, unsigned int k, int numBytes)
   Byte* ptr = *ppByte;
 
   if (numBytes == 1)
-    *ptr = (Byte)k;
+    *ptr = static_cast<Byte>(k);
   else if (numBytes == 2)
   {
-    unsigned short kShort = (unsigned short)k;
+    unsigned short kShort = static_cast<unsigned short>(k);
     memcpy(ptr, &kShort, sizeof(unsigned short));
   }
   else if (numBytes == 4)
@@ -100,7 +100,7 @@ inline bool BitStuffer2::EncodeUInt(Byte** ppByte, unsigned int k, int numBytes)
 
 inline bool BitStuffer2::DecodeUInt(const Byte** ppByte, size_t& nBytesRemaining, unsigned int& k, int numBytes)
 {
-  if (numBytes <= 0 || nBytesRemaining < (size_t)numBytes)
+  if (numBytes <= 0 || nBytesRemaining < static_cast<size_t>(numBytes))
     return false;
 
   const Byte* ptr = *ppByte;
@@ -127,7 +127,7 @@ inline bool BitStuffer2::DecodeUInt(const Byte** ppByte, size_t& nBytesRemaining
 
 inline unsigned int BitStuffer2::NumTailBytesNotNeeded(unsigned int numElem, int numBits)
 {
-  int numBitsTail = ((uint64_t)numElem * numBits) & 31;  // numBits in [0..31]
+  int numBitsTail = (static_cast<uint64_t>(numElem) * numBits) & 31;  // numBits in [0..31]
   int numBytesTail = (numBitsTail + 7) >> 3;
   return (numBytesTail > 0) ? 4 - numBytesTail : 0;
 }

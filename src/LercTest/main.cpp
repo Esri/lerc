@@ -50,8 +50,8 @@ static void Failed(const char* fctName, int& cntFailures)
 
 int main(int argc, char* arcv[])
 {
-  const int infoArrSize = (int)LercNS::InfoArrOrder::_last;
-  const int dataRangeArrSize = (int)LercNS::DataRangeArrOrder::_last;
+  const int infoArrSize = static_cast<int>(LercNS::InfoArrOrder::_last);
+  const int dataRangeArrSize = static_cast<int>(LercNS::DataRangeArrOrder::_last);
 
   lerc_status hr(0);
   int cntFailures(0);
@@ -77,7 +77,7 @@ int main(int argc, char* arcv[])
     for (int k = 0, i = 0; i < h; i++)
       for (int j = 0; j < w; j++, k++)
       {
-        zImg[k] = sqrt((float)(i * i + j * j));    // smooth surface
+        zImg[k] = sqrt(static_cast<float>(i * i + j * j));    // smooth surface
         zImg[k] += rand() % 20;    // add some small amplitude noise
 
         //if (i == 99 && j == 99)    // to test presence of NaN
@@ -98,8 +98,8 @@ int main(int argc, char* arcv[])
 
     // optional, can call encode() directly with large enough blob buffer
 
-    hr = lerc_computeCompressedSize((void*)zImg,    // raw image data, row by row, band by band
-      (uint32)dt_float, 1, w, h, 1,
+    hr = lerc_computeCompressedSize(static_cast<void*>(zImg),    // raw image data, row by row, band by band
+      static_cast<uint32>(dt_float), 1, w, h, 1,
       1,                   // nMasks, added in Lerc 3.0 to allow for different masks per band
       maskByteImg,         // can pass nullptr if all pixels are valid and nMasks = 0
       maxZError,           // max coding error per pixel, or precision
@@ -113,8 +113,8 @@ int main(int argc, char* arcv[])
 
     t0 = high_resolution_clock::now();
 
-    hr = lerc_encode((void*)zImg,    // raw image data, row by row, band by band
-      (uint32)dt_float, 1, w, h, 1,
+    hr = lerc_encode(static_cast<void*>(zImg),    // raw image data, row by row, band by band
+      static_cast<uint32>(dt_float), 1, w, h, 1,
       1,                   // nMasks, added in Lerc 3.0 to allow for different masks per band
       maskByteImg,         // can pass nullptr if all pixels are valid and nMasks = 0
       maxZError,           // max coding error per pixel, or precision
@@ -137,7 +137,7 @@ int main(int argc, char* arcv[])
 
     BlobInfo_Print(infoArr);
 
-    if (!BlobInfo_Equal(infoArr, 1, w, h, 1, (uint32)dt_float))
+    if (!BlobInfo_Equal(infoArr, 1, w, h, 1, static_cast<uint32>(dt_float)))
     {
       std::cout << "got wrong lerc info" << endl;
       cntFailures++;
@@ -154,7 +154,7 @@ int main(int argc, char* arcv[])
 
     hr = lerc_decode(pLercBlob, numBytesBlob,
       1,    // nMasks, added in Lerc 3.0 to allow for different masks per band (get it from infoArr via lerc_getBlobInfo(...))
-      maskByteImg2, 1, w, h, 1, (uint32)dt_float, (void*)zImg2);
+      maskByteImg2, 1, w, h, 1, static_cast<uint32>(dt_float), static_cast<void*>(zImg2));
 
     if (hr)
       Failed("lerc_decode(...)", cntFailures);
@@ -174,7 +174,7 @@ int main(int argc, char* arcv[])
 
         if (maskByteImg2[k])
         {
-          double delta = abs((double)zImg2[k] - (double)zImg[k]);
+          double delta = abs(static_cast<double>(zImg2[k]) - static_cast<double>(zImg[k]));
           if (delta > maxDelta)
             maxDelta = delta;
         }
@@ -218,8 +218,8 @@ int main(int argc, char* arcv[])
 
     t0 = high_resolution_clock::now();
 
-    hr = lerc_encode((void*)byteImg,    // raw image data: nDepth values per pixel, row by row, band by band
-      (uint32)dt_uchar, 3, w, h, 1,
+    hr = lerc_encode(static_cast<void*>(byteImg),    // raw image data: nDepth values per pixel, row by row, band by band
+      static_cast<uint32>(dt_uchar), 3, w, h, 1,
       0,                   // nMasks, added in Lerc 3.0 to allow for different masks per band
       nullptr,             // can pass nullptr if all pixels are valid and nMasks = 0
       0,                   // max coding error per pixel
@@ -234,7 +234,7 @@ int main(int argc, char* arcv[])
     auto duration = duration_cast<milliseconds>(t1 - t0).count();
 
     numBytesBlob = numBytesWritten;
-    double ratio = 3 * w * h / (double)numBytesBlob;
+    double ratio = 3 * w * h / static_cast<double>(numBytesBlob);
     std::cout << "sample 2 compression ratio = " << ratio << ", encode time = " << duration << " ms" << endl;
 
     // decode
@@ -244,7 +244,7 @@ int main(int argc, char* arcv[])
 
     BlobInfo_Print(infoArr);
 
-    if (!BlobInfo_Equal(infoArr, 3, w, h, 1, (uint32)dt_uchar))
+    if (!BlobInfo_Equal(infoArr, 3, w, h, 1, static_cast<uint32>(dt_uchar)))
     {
       std::cout << "got wrong lerc info" << endl;
       cntFailures++;
@@ -260,7 +260,7 @@ int main(int argc, char* arcv[])
 
     t0 = high_resolution_clock::now();
 
-    if ((hr = lerc_decode(pLercBlob, numBytesBlob, 0, nullptr, 3, w, h, 1, (uint32)dt_uchar, (void*)byteImg2)))
+    if ((hr = lerc_decode(pLercBlob, numBytesBlob, 0, nullptr, 3, w, h, 1, static_cast<uint32>(dt_uchar), static_cast<void*>(byteImg2))))
       Failed("lerc_decode(...)", cntFailures);
 
     t1 = high_resolution_clock::now();
@@ -273,7 +273,7 @@ int main(int argc, char* arcv[])
       for (int j = 0; j < w; j++, k++)
         for (int m = 0; m < 3; m++)
         {
-          int delta = abs((int)byteImg2[k * 3 + m] - (int)byteImg[k * 3 + m]);
+          int delta = abs(static_cast<int>(byteImg2[k * 3 + m]) - static_cast<int>(byteImg[k * 3 + m]));
           if (delta > maxDelta)
             maxDelta = delta;
         }
@@ -304,7 +304,7 @@ int main(int argc, char* arcv[])
       for (int k = 0, i = 0; i < h; i++)
         for (int j = 0; j < w; j++, k++)
         {
-          arr[k] = sqrt((float)(i * i + j * j));    // smooth surface
+          arr[k] = sqrt(static_cast<float>(i * i + j * j));    // smooth surface
           arr[k] += rand() % 20;    // add some small amplitude noise
 
           if (iBand != 2 && rand() > 0.5 * RAND_MAX)   // set some NaN's but not for band 2
@@ -319,8 +319,8 @@ int main(int argc, char* arcv[])
     // optional, can call encode directly with large enough buffer, 
     // but can be used to decide which method is best, Lerc or method bla
 
-    hr = lerc_computeCompressedSize((void*)fImg,    // raw image data: nDepth values per pixel, row by row, band by band
-      (uint32)dt_float, 1, w, h, 4,
+    hr = lerc_computeCompressedSize(static_cast<void*>(fImg),    // raw image data: nDepth values per pixel, row by row, band by band
+      static_cast<uint32>(dt_float), 1, w, h, 4,
       0,                   // nMasks, added in Lerc 3.0 to allow for different masks per band
       nullptr,             // can pass nullptr if all pixels are valid and nMasks = 0
       0,                   // max coding error per pixel
@@ -334,8 +334,8 @@ int main(int argc, char* arcv[])
 
     t0 = high_resolution_clock::now();
 
-    hr = lerc_encode((void*)fImg,    // raw image data: nDepth values per pixel, row by row, band by band
-      (uint32)dt_float, 1, w, h, 4,
+    hr = lerc_encode(static_cast<void*>(fImg),    // raw image data: nDepth values per pixel, row by row, band by band
+      static_cast<uint32>(dt_float), 1, w, h, 4,
       0,                   // nMasks, added in Lerc 3.0 to allow for different masks per band
       nullptr,             // can pass nullptr if all pixels are valid and nMasks = 0
       0,                   // max coding error per pixel
@@ -349,7 +349,7 @@ int main(int argc, char* arcv[])
     t1 = high_resolution_clock::now();
     auto duration = duration_cast<milliseconds>(t1 - t0).count();
 
-    double ratio = 4 * w * h * sizeof(float) / (double)numBytesBlob;
+    double ratio = 4 * w * h * sizeof(float) / static_cast<double>(numBytesBlob);
     std::cout << "sample 3 compression ratio = " << ratio << ", encode time = " << duration << " ms" << endl;
 
     // decode
@@ -359,7 +359,7 @@ int main(int argc, char* arcv[])
 
     BlobInfo_Print(infoArr);
 
-    if (!BlobInfo_Equal(infoArr, 1, w, h, 4, (uint32)dt_float))
+    if (!BlobInfo_Equal(infoArr, 1, w, h, 4, static_cast<uint32>(dt_float)))
     {
       std::cout << "got wrong lerc info" << endl;
       cntFailures++;
@@ -371,7 +371,7 @@ int main(int argc, char* arcv[])
 
     t0 = high_resolution_clock::now();
 
-    int nMasks = infoArr[(int)LercNS::InfoArrOrder::nMasks];    // get the number of valid / invalid byte masks from infoArr
+    int nMasks = infoArr[static_cast<int>(LercNS::InfoArrOrder::nMasks)];    // get the number of valid / invalid byte masks from infoArr
 
     Byte* maskByteImg2 = nullptr;
 
@@ -381,7 +381,7 @@ int main(int argc, char* arcv[])
       memset(maskByteImg2, 0, nMasks * w * h);
     }
 
-    if ((hr = lerc_decode(pLercBlob, numBytesBlob, nMasks, maskByteImg2, 1, w, h, 4, (uint32)dt_float, (void*)fImg2)))
+    if ((hr = lerc_decode(pLercBlob, numBytesBlob, nMasks, maskByteImg2, 1, w, h, 4, static_cast<uint32>(dt_float), static_cast<void*>(fImg2))))
       Failed("lerc_decode(...)", cntFailures);
 
     t1 = high_resolution_clock::now();
@@ -401,7 +401,7 @@ int main(int argc, char* arcv[])
         for (int j = 0; j < w; j++, k++)
           if (!mask || mask[k])
           {
-            double delta = abs((double)arr2[k] - (double)arr[k]);
+            double delta = abs(static_cast<double>(arr2[k]) - static_cast<double>(arr[k]));
             if (delta > maxDelta || std::isnan(delta))
               maxDelta = delta;
           }
@@ -450,7 +450,7 @@ int main(int argc, char* arcv[])
         for (int j = 0; j < w; j++, k++)
         {
           int m = k * nDepth;
-          arr[m] = sqrt((float)(i * i + j * j));    // smooth surface
+          arr[m] = sqrt(static_cast<float>(i * i + j * j));    // smooth surface
           arr[m] += rand() % 20;    // add some small amplitude noise
 
           arr[m + 1] = arr[m];
@@ -464,8 +464,8 @@ int main(int argc, char* arcv[])
     uint32 numBytesNeeded = 0;
     uint32 numBytesWritten = 0;
 
-    hr = lerc_computeCompressedSize_4D((void*)fImg,    // raw image data: nDepth values per pixel, row by row, band by band
-      (uint32)dt_float, nDepth, w, h, nBands,
+    hr = lerc_computeCompressedSize_4D(static_cast<void*>(fImg),    // raw image data: nDepth values per pixel, row by row, band by band
+      static_cast<uint32>(dt_float), nDepth, w, h, nBands,
       0,                   // nMasks, added in Lerc 3.0 to allow for different masks per band
       nullptr,             // can pass nullptr if all pixels are valid and nMasks = 0
       maxZErr,             // max coding error per pixel
@@ -481,8 +481,8 @@ int main(int argc, char* arcv[])
 
     t0 = high_resolution_clock::now();
 
-    hr = lerc_encode_4D((void*)fImg,    // raw image data: nDepth values per pixel, row by row, band by band
-      (uint32)dt_float, nDepth, w, h, nBands,
+    hr = lerc_encode_4D(static_cast<void*>(fImg),    // raw image data: nDepth values per pixel, row by row, band by band
+      static_cast<uint32>(dt_float), nDepth, w, h, nBands,
       0,                   // nMasks, added in Lerc 3.0 to allow for different masks per band
       nullptr,             // can pass nullptr if all pixels are valid and nMasks = 0
       maxZErr,             // max coding error per pixel
@@ -498,7 +498,7 @@ int main(int argc, char* arcv[])
     t1 = high_resolution_clock::now();
     auto duration = duration_cast<milliseconds>(t1 - t0).count();
 
-    double ratio = nValues * sizeof(float) / (double)numBytesBlob;
+    double ratio = nValues * sizeof(float) / static_cast<double>(numBytesBlob);
     std::cout << "sample 4 compression ratio = " << ratio << ", encode time = " << duration << " ms" << endl;
 
     // decode
@@ -508,7 +508,7 @@ int main(int argc, char* arcv[])
 
     BlobInfo_Print(infoArr);
 
-    if (!BlobInfo_Equal(infoArr, nDepth, w, h, nBands, (uint32)dt_float))
+    if (!BlobInfo_Equal(infoArr, nDepth, w, h, nBands, static_cast<uint32>(dt_float)))
     {
       std::cout << "got wrong lerc info" << endl;
       cntFailures++;
@@ -521,8 +521,8 @@ int main(int argc, char* arcv[])
     t0 = high_resolution_clock::now();
 
     // Lerc converts noData values to byte mask wherever possible
-    int nMasks = infoArr[(int)LercNS::InfoArrOrder::nMasks];    // get the number of valid / invalid byte masks from infoArr
-    int nUsesNoData = infoArr[(int)LercNS::InfoArrOrder::nUsesNoDataValue];    // 0 - noData value is not used, nBands - noData value used in one or more bands
+    int nMasks = infoArr[static_cast<int>(LercNS::InfoArrOrder::nMasks)];    // get the number of valid / invalid byte masks from infoArr
+    int nUsesNoData = infoArr[static_cast<int>(LercNS::InfoArrOrder::nUsesNoDataValue)];    // 0 - noData value is not used, nBands - noData value used in one or more bands
 
     Byte* maskByteImg2 = nullptr;
 
@@ -535,7 +535,7 @@ int main(int argc, char* arcv[])
     vector<Byte> bUsesNoDataVec(nBands, 0);
     vector<double> noDataVec(nBands, 0);
 
-    hr = lerc_decode_4D(pLercBlob, numBytesBlob, nMasks, maskByteImg2, nDepth, w, h, nBands, (uint32)dt_float, (void*)fImg2,
+    hr = lerc_decode_4D(pLercBlob, numBytesBlob, nMasks, maskByteImg2, nDepth, w, h, nBands, static_cast<uint32>(dt_float), static_cast<void*>(fImg2),
       &bUsesNoDataVec[0], &noDataVec[0]);
 
     if (hr)
@@ -573,7 +573,7 @@ int main(int argc, char* arcv[])
             int m0 = k * nDepth;
             for (int m = m0; m < m0 + nDepth; m++)
             {
-              double delta = abs((double)arr2[m] - (double)arr[m]);
+              double delta = abs(static_cast<double>(arr2[m]) - static_cast<double>(arr[m]));
 
               if (bUsesNoDataVec[iBand] && (arr[m] == noDataVal) && delta > 0)
                 bNoDataValueHasChanged = true;
@@ -640,7 +640,7 @@ int main(int argc, char* arcv[])
       continue;
     }
 
-    if ((hr = lerc_getBlobInfo(pLercBuffer, (uint32)fileSize, infoArr, dataRangeArr, infoArrSize, dataRangeArrSize)))
+    if ((hr = lerc_getBlobInfo(pLercBuffer, static_cast<uint32>(fileSize), infoArr, dataRangeArr, infoArrSize, dataRangeArrSize)))
       Failed("lerc_getBlobInfo(...)", cntFailures);
 
     {
@@ -651,8 +651,8 @@ int main(int argc, char* arcv[])
       int h = infoArr[4];
       int nBands = infoArr[5];
 
-      int nMasks = infoArr[(int)LercNS::InfoArrOrder::nMasks];    // get the number of valid / invalid byte masks from infoArr
-      int nUsesNoData = infoArr[(int)LercNS::InfoArrOrder::nUsesNoDataValue];    // if > 0, noData value must be honored in addition to the byte mask
+      int nMasks = infoArr[static_cast<int>(LercNS::InfoArrOrder::nMasks)];    // get the number of valid / invalid byte masks from infoArr
+      int nUsesNoData = infoArr[static_cast<int>(LercNS::InfoArrOrder::nUsesNoDataValue)];    // if > 0, noData value must be honored in addition to the byte mask
 
       double zMin = dataRangeArr[0];
       double zMax = dataRangeArr[1];
@@ -669,7 +669,7 @@ int main(int argc, char* arcv[])
       t0 = high_resolution_clock::now();
 
       string resultMsg = "ok";
-      if ((hr = lerc_decode_4D(pLercBuffer, (uint32)fileSize, nMasks, pValidBytes, nDepth, w, h, nBands, dt, (void*)pDstArr, pUsesNoData, pNoDataVal)))
+      if ((hr = lerc_decode_4D(pLercBuffer, static_cast<uint32>(fileSize), nMasks, pValidBytes, nDepth, w, h, nBands, dt, static_cast<void*>(pDstArr), pUsesNoData, pNoDataVal)))
         resultMsg = "FAILED";
 
       //memset(pDstArr, 5, nBands * w * h * nDepth * bpp[dt]);    // to double check on the CompareTwoTiles() function
@@ -679,7 +679,7 @@ int main(int argc, char* arcv[])
       totalDecodeTime += duration;
 
       printf("codec = %1d, nDepth = %1d, w = %4d, h = %4d, nBands = %1d, nMasks = %1d, usesNoData = %1d, dt = %1d, min = %10.4lf, max = %16.4lf, time = %4d ms,  %s :  %s\n",
-          codecVersion, nDepth, w, h, nBands, nMasks, nUsesNoData ? 1 : 0, dt, zMin, zMax, (int)duration, resultMsg.c_str(), fnVec[n].c_str());
+          codecVersion, nDepth, w, h, nBands, nMasks, nUsesNoData ? 1 : 0, dt, zMin, zMax, static_cast<int>(duration), resultMsg.c_str(), fnVec[n].c_str());
 
       string fnDec = pathDecoded;
       string s = fnVec[n];
@@ -726,7 +726,7 @@ int main(int argc, char* arcv[])
 
   delete[] pLercBuffer;
 
-  printf("Total decode time = %d ms", (int)totalDecodeTime);
+  printf("Total decode time = %d ms", static_cast<int>(totalDecodeTime));
 
 #endif
 
@@ -806,11 +806,11 @@ bool ReadFile(const string& fn, Byte* pBuffer, size_t bufferSize, size_t& nBytes
     return false;
   }
 
-  size_t fileSize = (size_t)rv;
+  size_t fileSize = static_cast<size_t>(rv);
 
   if (fileSize > bufferSize)
   {
-    printf("Lerc blob size %d > buffer size of %d\n", (uint32)fileSize, (uint32)bufferSize);
+    printf("Lerc blob size %d > buffer size of %d\n", static_cast<uint32>(fileSize), static_cast<uint32>(bufferSize));
     fclose(fp);
     return false;
   }
@@ -898,8 +898,8 @@ bool CompareTwoTiles(int nMasks, const Byte* pValidBytes, int nDepth, int w, int
             int index = (iBand * w * h + k) * nDepth + m;
             double delta = 0;
 
-            const Byte* ptr = (const Byte*)pArr + index * bpp;
-            const Byte* ptr2 = (const Byte*)pArr2 + index * bpp;
+            const Byte* ptr = static_cast<const Byte*>(pArr) + index * bpp;
+            const Byte* ptr2 = static_cast<const Byte*>(pArr2) + index * bpp;
 
             if (dt <= 5)
             {

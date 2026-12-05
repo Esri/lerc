@@ -52,11 +52,11 @@ bool BitStuffer::read(const Byte** ppByte, size_t& nBytesRemaining, vector<unsig
     return false;
 
   int numBits = numBitsByte;
-  uint64_t numUIntsLL = ((uint64_t)numElements * numBits + 31) / 32;
-  uint64_t numBytesLL = ((uint64_t)numElements * numBits + 7) / 8;
+  uint64_t numUIntsLL = (static_cast<uint64_t>(numElements) * numBits + 31) / 32;
+  uint64_t numBytesLL = (static_cast<uint64_t>(numElements) * numBits + 7) / 8;
 
-  size_t numUInts = (size_t)numUIntsLL;
-  size_t numBytes = (size_t)numBytesLL;    // could theoretically overflow on 32 bit system
+  size_t numUInts = static_cast<size_t>(numUIntsLL);
+  size_t numBytes = static_cast<size_t>(numBytesLL);    // could theoretically overflow on 32 bit system
 
   if (numBytes != numBytesLL)
     return false;
@@ -145,7 +145,7 @@ bool BitStuffer::read(const Byte** ppByte, size_t& nBytesRemaining, vector<unsig
 
 bool BitStuffer::readUInt(const Byte** ppByte, size_t& nBytesRemaining, unsigned int& k, int numBytes)
 {
-  if (numBytes <= 0 || nBytesRemaining < (size_t)numBytes)
+  if (numBytes <= 0 || nBytesRemaining < static_cast<size_t>(numBytes))
     return false;
 
   const Byte* ptr = *ppByte;
