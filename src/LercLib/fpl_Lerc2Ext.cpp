@@ -818,25 +818,13 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
   if (ret)
   {
     if (use_cross_delta)
-    {
-      ret = restoreCrossBytes(output_buffers, expected_size, iWidth, iHeight, predictor,
-        //NULL,
-        unit_type,
-        &output_block_data);
-    }
+      ret = restoreCrossBytes(output_buffers, expected_size, iWidth, iHeight, predictor, unit_type, &output_block_data);
     else
-    {
-      ret = restoreByteOrder(output_buffers, iWidth, iHeight, predictor,
-        //NULL,
-        unit_type,
-        &output_block_data);
-    }
+      ret = restoreByteOrder(output_buffers, iWidth, iHeight, predictor, unit_type, &output_block_data);
   }
 
   for (size_t i = 0; i < output_buffers.size(); i++)
-  {
     free(output_buffers[i].second);
-  }
 
   output_buffers.clear();
 
