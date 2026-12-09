@@ -41,7 +41,7 @@ size_t fpl_Compression::extract_buffer(const signed char* data, size_t size, siz
   {
     size_t expected_size = uncompressed_size;
 
-    if (!fpl_EsriHuffman::DecodeHuffman((const unsigned char*)data, size, expected_size, (unsigned char**)output))
+    if (!fpl_EsriHuffman::DecodeHuffman(reinterpret_cast<const unsigned char*>(data), size, expected_size, reinterpret_cast<unsigned char**>(output)))
     {
       if (*output)
         free(*output);
@@ -62,12 +62,12 @@ size_t fpl_Compression::compress_buffer(const signed char* data, size_t size, si
     if (fast && !output)
     {
       // return getCompressedSize (data, size);
-      return getEntropySize((unsigned char*)data, size);  // this is approximate but fastest
+      return getEntropySize(reinterpret_cast<const unsigned char*>(data), size);  // this is approximate but fastest
     }
 
     assert(size > 0);
 
-    int ret = fpl_EsriHuffman::EncodeHuffman(data, size, (unsigned char**)output, use_rle);
+    int ret = fpl_EsriHuffman::EncodeHuffman(data, size, reinterpret_cast<unsigned char**>(output), use_rle);
     if (ret < 0)
       return (size_t)UINT_MAX + 1;
 

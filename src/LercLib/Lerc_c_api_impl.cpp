@@ -288,7 +288,7 @@ lerc_status lerc_decodeToDouble_4D(const unsigned char* pLercBlob, unsigned int 
     // use the buffer passed for in place decode and convert
     int sizeofDt[] = { 1, 1, 2, 2, 4, 4, 4, 8 };
     size_t nDataValues = (size_t)nDepth * nCols * nRows * nBands;  // can be > 4 GB
-    void* ptrDec = (Byte*)pData + nDataValues * (sizeof(double) - sizeofDt[dt]);
+    void* ptrDec = reinterpret_cast<Byte*>(pData) + nDataValues * (sizeof(double) - sizeofDt[dt]);
 
     if ((errCode = Lerc::Decode(pLercBlob, blobSize, nMasks, pValidBytes,
       nDepth, nCols, nRows, nBands, dt, ptrDec, pUsesNoData, noDataValues)) != ErrCode::Ok)

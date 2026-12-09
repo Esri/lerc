@@ -274,7 +274,7 @@ void BitStuffer2::BitStuff_Before_Lerc2v3(Byte** ppByte, const vector<unsigned i
   unsigned int numElements = (unsigned int)dataVec.size();
   unsigned int numUInts = (numElements * numBits + 31) / 32;
   unsigned int numBytes = numUInts * sizeof(unsigned int);
-  unsigned int* arr = (unsigned int*)(*ppByte);
+  unsigned int* arr = reinterpret_cast<unsigned int*>(*ppByte);
 
   memset(arr, 0, numBytes);
 

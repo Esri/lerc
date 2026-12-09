@@ -182,7 +182,7 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
 
     for (int byte = 0; byte < (int)unit_size; byte++)
     {
-      signed char* ptr = (signed char*)(data + start);
+      const signed char* ptr = reinterpret_cast<const signed char*>(data + start);
 
       ptr += byte;
 
@@ -201,7 +201,7 @@ static size_t testBlocksSize(std::vector <TestBlock>& blocks, const UnitType uni
       {
         //  setDerivative ((unsigned char *)plane_buffer, length, 1);
 
-        setDerivativePrime((unsigned char*)plane_buffer, length);
+        setDerivativePrime(reinterpret_cast<unsigned char*>(plane_buffer), length);
 
         size_t plane_encoded2 = fpl_Compression::compress_buffer((const signed char*)plane_buffer, length, nullptr, true);
 
@@ -290,7 +290,7 @@ int getBestLevel2(const unsigned char* ptr, size_t size, const int max_delta_ord
       size_t start = snippets[i].first;
       int len = snippets[i].second;
 
-      comp += fpl_Compression::compress_buffer((const signed char*)copy + start, len, nullptr, true);
+      comp += fpl_Compression::compress_buffer(reinterpret_cast<const signed char*>(copy) + start, len, nullptr, true);
     }
 
     if (comp < best_comp || l == 0)
@@ -470,7 +470,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
   memcpy(block_values, pInput, block_size * unit_size);
 
   if (unit_type == UNIT_TYPE_FLOAT)
-    UnitTypes::doFloatTransform((uint32_t*)block_values, size);
+    UnitTypes::doFloatTransform(reinterpret_cast<uint32_t*>(block_values), size);
 
   size_t stats1[3] = { 0 };
 
@@ -564,7 +564,7 @@ bool LosslessFPCompression::ComputeHuffmanCodesFltSlice (const void* pInput, boo
 
     signed char* compressed = nullptr;
 
-    size_t ret = fpl_Compression::compress_buffer((const signed char*)block_buff, block_size, &compressed);
+    size_t ret = fpl_Compression::compress_buffer(reinterpret_cast<const signed char*>(block_buff), block_size, &compressed);
 
     if (ret > UINT32_MAX) // cannot store compressed size in 32 bits. should not happen.
     {
@@ -636,7 +636,7 @@ bool restoreCrossBytes(std::vector<std::pair<int, signed char*> >& output_buffer
 
   if (unit_type == UNIT_TYPE_FLOAT)
   {
-    UnitTypes::undoFloatTransform((uint32_t*)data_buffer, block_size);
+    UnitTypes::undoFloatTransform(reinterpret_cast<uint32_t*>(data_buffer), block_size);
   }
 
   if (output_block)
@@ -686,7 +686,7 @@ bool restoreByteOrder(std::vector<std::pair<int, signed char*> >& output_buffers
 
   if (unit_type == UNIT_TYPE_FLOAT)
   {
-    UnitTypes::undoFloatTransform((uint32_t*)data_buffer, block_size);
+    UnitTypes::undoFloatTransform(reinterpret_cast<uint32_t*>(data_buffer), block_size);
   }
 
   if (output_block)
@@ -787,7 +787,7 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
     nBytesRemainingInOut -= compressed_size;
 
     signed char* uncompressed = nullptr;
-    size_t extracted_size = fpl_Compression::extract_buffer((const signed char *)compressed, compressed_size, expected_size, &uncompressed);
+    size_t extracted_size = fpl_Compression::extract_buffer(reinterpret_cast<const signed char*>(compressed), compressed_size, expected_size, &uncompressed);
 
     free(compressed);
     compressed = nullptr;
@@ -800,9 +800,9 @@ bool LosslessFPCompression::DecodeHuffmanFltSlice(const unsigned char** ppByte, 
 
     int byte_delta = best_level;
 
-    unsigned char* restored = restoreSequence((unsigned char*)uncompressed, extracted_size, byte_delta, false);
+    unsigned char* restored = restoreSequence(reinterpret_cast<unsigned char*>(uncompressed), extracted_size, byte_delta, false);
 
-    output_buffers.push_back(std::make_pair(byte_index, (signed char*)restored));
+    output_buffers.push_back(std::make_pair(byte_index, reinterpret_cast<signed char*>(restored)));
   }
 
   *ppByte = ptr;
