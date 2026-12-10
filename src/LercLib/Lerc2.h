@@ -160,7 +160,7 @@ private:
 
 private:
   static std::string FileKey()  { return "Lerc2 "; }
-  static bool IsLittleEndianSystem()  { int n = 1;  return (1 == *((Byte*)&n)) && (4 == sizeof(int)); }
+  static bool IsLittleEndianSystem()  { int n = 1;  return (1 == *reinterpret_cast<const Byte*>(&n)) && (4 == sizeof(int)); }
   void Init();
 
   static unsigned int ComputeNumBytesHeaderToWrite(const struct HeaderInfo& hd);
@@ -552,7 +552,7 @@ bool Lerc2::WriteVariableDataType(Byte** ppByte, double z, DataType dtUsed)
   {
     case DT_Char:
     {
-      *((signed char*)ptr) = (signed char)z;
+      *reinterpret_cast<signed char*>(ptr) = (signed char)z;
       ptr++;
       break;
     }
@@ -623,7 +623,7 @@ double Lerc2::ReadVariableDataType(const Byte** ppByte, DataType dtUsed)
   {
     case DT_Char:
     {
-      signed char c = *((signed char*)ptr);
+      signed char c = *reinterpret_cast<const signed char*>(ptr);
       *ppByte = ptr + 1;
       return c;
     }

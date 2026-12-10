@@ -2073,7 +2073,7 @@ bool Lerc2::ReadTile(const Byte** ppByte, size_t& nBytesRemainingInOut, T* data,
     if (bDiffEnc)
       return false;    // doesn't make sense, should not happen
 
-    const T* srcPtr = (const T*)ptr;
+    const T* srcPtr = reinterpret_cast<const T*>(ptr);
     int cnt = 0;
 
     for (int i = i0; i < i1; i++)

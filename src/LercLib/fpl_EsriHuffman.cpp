@@ -284,7 +284,7 @@ int fpl_EsriHuffman::getCompressedSize (const signed char *input, size_t input_l
     int numBytes = 0;
     std::vector<std::pair<unsigned short, unsigned int> > m_huffmanCodes;
 
-    ComputeHuffmanCodes ((const unsigned char *)input, input_len, numBytes, m_huffmanCodes);
+    ComputeHuffmanCodes (reinterpret_cast<const unsigned char*>(input), input_len, numBytes, m_huffmanCodes);
 
     if (numBytes < 0) return 6;
 
@@ -307,7 +307,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
     int numBytes = 0;
     std::vector<std::pair<unsigned short, unsigned int> > m_huffmanCodes;
 
-    ComputeHuffmanCodes((const unsigned char *)input, input_len, numBytes, m_huffmanCodes);
+    ComputeHuffmanCodes(reinterpret_cast<const unsigned char*>(input), input_len, numBytes, m_huffmanCodes);
 
     if (numBytes == -1)
     {
@@ -343,7 +343,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
     {
         long limit = (std::min)(numBytes, (int)input_len);
 
-        long rle_len = getPackBitsSize((unsigned char *)input, input_len, &limit);
+        long rle_len = getPackBitsSize(reinterpret_cast<const unsigned char*>(input), input_len, &limit);
         if (rle_len > 0 && (rle_len < numBytes) && (rle_len < (long)input_len))
         {
             *ppByte = (unsigned char *)malloc(rle_len + 1);
@@ -354,7 +354,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
             originalPtr[0] = HUFFMAN_PACKBITS;
 
             unsigned char *packed = originalPtr + 1;
-            encodePackBits ((unsigned char *)input, input_len, &packed);
+            encodePackBits (reinterpret_cast<const unsigned char*>(input), input_len, &packed);
 
             return rle_len + 1;
         }
@@ -395,7 +395,7 @@ int fpl_EsriHuffman::EncodeHuffman (const signed char *input, size_t input_len, 
 
     int bitPos = 0;
     int offset = 0;
-    const unsigned char *data = (const unsigned char *)input;
+    const unsigned char *data = reinterpret_cast<const unsigned char*>(input);
 
     for (size_t m = 0; m < input_len; m++)
     {
