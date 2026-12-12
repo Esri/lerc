@@ -45,8 +45,8 @@ template< class Element >
 class TImage : public Image
 {
 public:
-  TImage() : data_(0)  {}
-  TImage(const TImage& tImg) : data_(0)  { type_ = tImg.type_;  *this = tImg; }
+  TImage() : data_(nullptr)  {}
+  TImage(const TImage& tImg) : data_(nullptr)  { type_ = tImg.type_;  *this = tImg; }
   virtual ~TImage()                      { clear(); }
 
   /// assignment
@@ -104,7 +104,7 @@ template< class Element >
 void TImage< Element >::clear()
 {
   free(data_);
-  data_ = 0;
+  data_ = nullptr;
   width_ = 0;
   height_ = 0;
 }
